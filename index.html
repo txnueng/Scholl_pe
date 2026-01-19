@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Equipment Borrowing - Red Theme</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* กำหนดตัวแปรสีธีมแดง */
+            --primary-red: #d32f2f; /* แดงเข้ม */
+            --light-red: #ffcdd2;   /* แดงอ่อน */
+            --hover-red: #b71c1c;   /* แดงเลือดหมู */
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+        }
+
+        /* Navbar แต่งสีแดง */
+        .navbar-custom {
+            background-color: var(--primary-red);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .navbar-brand, .nav-link {
+            color: white !important;
+            font-weight: 600;
+        }
+        .nav-link:hover {
+            color: var(--light-red) !important;
+        }
+
+        /* Header Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-red), var(--hover-red));
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 50px 50px;
+        }
+
+        /* Card สินค้า */
+        .equipment-card {
+            border: none;
+            border-radius: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+            background: white;
+            height: 100%;
+        }
+        .equipment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(211, 47, 47, 0.2);
+        }
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+        
+        /* ปุ่ม */
+        .btn-custom-red {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 8px 20px;
+        }
+        .btn-custom-red:hover {
+            background-color: var(--hover-red);
+            color: white;
+        }
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 20px 0;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-dumbbell me-2"></i>RedSport Zone</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#">หน้าแรก</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#list">รายการอุปกรณ์</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">ประวัติการยืม</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">เข้าสู่ระบบ</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold">ระบบยืม-คืนอุปกรณ์กีฬา</h1>
+            <p class="lead">ยืมง่าย คืนสะดวก สุขภาพดีเริ่มต้นที่นี่</p>
+            <a href="#list" class="btn btn-light text-danger fw-bold btn-lg mt-3 shadow">ดูอุปกรณ์ทั้งหมด</a>
+        </div>
+    </header>
+
+    <div class="container" id="list">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h2 class="text-danger fw-bold border-start border-5 border-danger ps-3">อุปกรณ์พร้อมให้บริการ</h2>
+            </div>
+            <div class="col-md-6 text-end">
+                <input type="text" class="form-control w-50 ms-auto" placeholder="ค้นหาอุปกรณ์..." id="searchInput">
+            </div>
+        </div>
+
+        <div class="row g-4" id="equipment-container">
+            </div>
+    </div>
+
+    <div class="modal fade" id="borrowModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-clipboard-list me-2"></i>ฟอร์มขอยืมอุปกรณ์</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="borrowForm">
+                        <div class="mb-3 text-center">
+                            <img id="modal-img" src="" class="img-fluid rounded mb-2" style="height: 150px;">
+                            <h4 id="modal-item-name" class="fw-bold text-danger"></h4>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ชื่อ-นามสกุล ผู้ยืม</label>
+                            <input type="text" class="form-control" required placeholder="กรอกชื่อจริง">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">รหัสนักเรียน/นักศึกษา</label>
+                            <input type="text" class="form-control" required placeholder="Ex. 6301xxxx">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">วันที่ยืม</label>
+                            <input type="date" class="form-control" id="borrowDate" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-custom-red" onclick="confirmBorrow()">ยืนยันการยืม</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0">© 2024 RedSport Zone System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // ข้อมูลจำลอง (Mock Data)
+        const equipmentData = [
+            { id: 1, name: "ลูกฟุตบอล (Football)", category: "Field", status: "available", img: "https://placehold.co/400x300/d32f2f/white?text=Football" },
+            { id: 2, name: "ไม้แบดมินตัน (Racket)", category: "Indoor", status: "available", img: "https://placehold.co/400x300/ff5252/white?text=Badminton" },
+            { id: 3, name: "ลูกบาสเกตบอล (Basketball)", category: "Indoor", status: "borrowed", img: "https://placehold.co/400x300/b71c1c/white?text=Basketball" },
+            { id: 4, name: "ไม้ปิงปอง (Ping Pong)", category: "Indoor", status: "available", img: "https://placehold.co/400x300/e57373/white?text=PingPong" },
+            { id: 5, name: "เสื่อโยคะ (Yoga Mat)", category: "Gym", status: "available", img: "https://placehold.co/400x300/d32f2f/white?text=Yoga+Mat" },
+            { id: 6, name: "วอลเลย์บอล (Volleyball)", category: "Indoor", status: "available", img: "https://placehold.co/400x300/ff1744/white?text=Volleyball" }
+        ];
+
+        // ฟังก์ชันแสดงรายการอุปกรณ์
+        function renderEquipment(items) {
+            const container = document.getElementById('equipment-container');
+            container.innerHTML = '';
+
+            items.forEach(item => {
+                // ตรวจสอบสถานะเพื่อเปลี่ยนสีป้าย
+                let badgeClass = item.status === 'available' ? 'bg-success' : 'bg-secondary';
+                let statusText = item.status === 'available' ? 'ว่าง' : 'ถูกยืมแล้ว';
+                let btnDisabled = item.status === 'borrowed' ? 'disabled' : '';
+                let btnText = item.status === 'available' ? 'ยืมอุปกรณ์' : 'ไม่ว่าง';
+
+                const cardHTML = `
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card equipment-card shadow-sm">
+                            <span class="badge ${badgeClass} status-badge">${statusText}</span>
+                            <img src="${item.img}" class="card-img-top" alt="${item.name}">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title fw-bold text-dark">${item.name}</h5>
+                                <p class="card-text text-muted small"><i class="fas fa-tag me-1"></i>${item.category}</p>
+                                <div class="mt-auto pt-2">
+                                    <button class="btn btn-custom-red w-100" ${btnDisabled} 
+                                        onclick="openBorrowModal('${item.name}', '${item.img}')">
+                                        <i class="fas fa-hand-holding-heart me-1"></i> ${btnText}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+        }
+
+        // เปิด Modal เมื่อกดปุ่มยืม
+        function openBorrowModal(name, img) {
+            document.getElementById('modal-item-name').innerText = name;
+            document.getElementById('modal-img').src = img;
+            
+            // ตั้งค่าวันที่ปัจจุบัน
+            document.getElementById('borrowDate').valueAsDate = new Date();
+
+            var myModal = new bootstrap.Modal(document.getElementById('borrowModal'));
+            myModal.show();
+        }
+
+        // จำลองการกดยืนยันการยืม
+        function confirmBorrow() {
+            // ซ่อน Modal เดิม
+            const modalEl = document.getElementById('borrowModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            modalInstance.hide();
+
+            // แสดง Popup สำเร็จ (ใช้ SweetAlert2)
+            Swal.fire({
+                title: 'ทำรายการสำเร็จ!',
+                text: 'กรุณามารับอุปกรณ์ภายใน 15 นาที',
+                icon: 'success',
+                confirmButtonColor: '#d32f2f'
+            });
+            
+            // หมายเหตุ: ในระบบจริงต้องส่งข้อมูลไปบันทึกลง Database ตรงนี้
+        }
+
+        // ฟังก์ชันค้นหาเบื้องต้น
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            const searchText = e.target.value.toLowerCase();
+            const filteredItems = equipmentData.filter(item => 
+                item.name.toLowerCase().includes(searchText)
+            );
+            renderEquipment(filteredItems);
+        });
+
+        // เริ่มทำงานเมื่อโหลดหน้าเว็บ
+        renderEquipment(equipmentData);
+
+    </script>
+</body>
+</html>
+
